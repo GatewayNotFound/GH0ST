@@ -1,0 +1,377 @@
+================================================================================
+
+                                   GH0STMSG
+
+        Hardware-Bound Steganographic & Cryptographic CUI Messenger
+
+================================================================================
+
+
+
+1. OVERVIEW
+
+--------------------------------------------------------------------------------
+
+GH0STMSG is a Linux-native command-line / CUI security application designed for
+
+confidential exchange of multi-line text messages and inline images. Developed in
+
+Python and structured for closed-source binary compilation via Nuitka, it pairs
+
+multi-layer encryption and chaos-driven steganography with bare-metal
+
+motherboard binding, anti-camera optical shields, and expiration enforcement.
+
+
+
+
+
+2. TECHNOLOGIES & LIBRARIES USED
+
+--------------------------------------------------------------------------------
+
+[A] Core Runtime & Compilation
+
+    - Python 3 (Linux TTY / POSIX environment): Handles CUI rendering, binary
+
+      packing, file shredding, and workflow orchestration.
+
+    - Nuitka: Compiles Python source code and dependencies into a standalone
+
+      closed-source native binary for distribution.
+
+
+
+[B] Cryptography & Key Derivation (`cryptography` & Python Standard Library)
+
+    - PBKDF2-HMAC-SHA512: Derives 128 bytes of key material over 300,000
+
+      iterations using a 24-byte random salt and a hardware/identity-bound
+
+      secret (`passphrase + recipient Chat ID + target motherboard SHA-256`).
+
+    - ChaCha20-Poly1305: Authenticated encryption layer (AEAD) with a 12-byte
+
+      nonce and salt associated data.
+
+    - AES-256-GCM: Second authenticated encryption layer (AEAD) with a 12-byte
+
+      nonce.
+
+    - AES-CTR: Third cipher layer in counter mode with a 16-byte IV.
+
+    - HMAC-SHA512: Computes a 32-byte authentication tag over the packet
+
+      header and ciphertext to detect tampering or wrong hardware/key binding.
+
+    - Homophonic Substitution + 17-Column Diagonal Transposition: Maps Morse
+
+      symbols (Persian and English sets plus line markers) to randomized byte
+
+      pools and transposes them diagonally before cascade encryption.
+
+    - `zlib` & `hashlib` / `secrets` / `hmac`: Compresses UTF-8 text and inline
+
+      block streams, computes SHA-256 motherboard fingerprints and SHA-512
+
+      chaos seeds, and generates cryptographic nonces/UUIDs.
+
+
+
+[C] Image Processing & Steganography (`Pillow` / `PIL`)
+
+    - Anti-Camera Carrier Art Generation: Procedurally draws high-contrast
+
+      geometric shapes, grid lines, diagonal interference lines, and pixel
+
+      parity shifts on an RGB canvas (scaling up automatically when inline
+
+      images increase payload size).
+
+    - Chaos-LSB (Least Significant Bit) Steganography: Uses a deterministic
+
+      PRNG seeded from `SHA-512("HW_CHAOS::passphrase::recipient_id::hw_hash")`
+
+      to shuffle RGB channel indices and embed/extract payload bits in the LSB.
+
+    - Inline Image Compression: Converts user-selected images to RGB and
+
+      compresses them as WebP at adaptive sizes/qualities so they fit inside
+
+      the carrier image capacity.
+
+
+
+[D] Terminal UI, Keyboard Input & Transport (`rich`, `termios`, `tty`, `requests`)
+
+    - `rich` (`Console`, `Panel`, `Table`, `Live`, `Align`, `Text`, `Group`):
+
+      Renders arrow-selectable menus, multi-line message previews, truecolor
+
+      half-block (`▀`) image previews, and animated anti-camera shields.
+
+    - `termios` & `tty`: Reads raw single-byte and ANSI escape sequences (`UP`,
+
+      `DOWN`, `LEFT`, `RIGHT`, `ENTER`, `ESC`, backspace) directly from the Linux
+
+      TTY without external TUI frameworks.
+
+    - `requests` & Telegram Bot API: Fetches online UTC `Date` headers from
+
+      `https://api.telegram.org`, syncs bot updates (`getUpdates`), sends PNG
+
+      carriers (`sendDocument`), downloads files (`getFile`), posts opening/expiry
+
+      notices (`sendMessage`), and deletes expired messages (`deleteMessage`).
+
+
+
+[E] Linux Bare-Metal & DMI / Sysfs Inspection (`subprocess`, `/sys`, `/proc`, `/etc`)
+
+    - `systemd-detect-virt`: Detects virtualization hypervisors at startup.
+
+    - `/proc/cpuinfo`: Checks for `hypervisor` flags.
+
+    - `/sys/class/dmi/id/*` & `/etc/machine-id`: Reads `sys_vendor`,
+
+      `board_vendor`, `board_name`, `board_serial`, `product_uuid`, and
+
+      `machine-id` (with `sudo -n cat` fallback when needed) to verify bare-metal
+
+      hardware and compute the hardware fingerprint.
+
+
+
+
+
+3. HOW GH0STMSG BEHAVES IN PRACTICE
+
+--------------------------------------------------------------------------------
+
+[1] Startup & Bare-Metal Hardware Gate
+
+    - When launched on Linux, GH0STMSG first runs `verify_bare_metal_hardware()`
+
+      and `get_motherboard_fingerprint()`.
+
+    - If executed inside a virtual machine or on hardware without readable
+
+      motherboard serial/UUID identifiers, it aborts with a security error.
+
+    - Once verified, it displays the truncated hardware fingerprint in the header
+
+      and opens the arrow-driven main menu.
+
+
+
+[2] Composing Messages & Inserting Inline Images (Sender Flow)
+
+    - The user enters multi-line Persian and/or English text line by line.
+
+    - Typing `/img` (or `/image` or `/pic`) on a new line opens the interactive
+
+      arrow-key file browser so the user can pick an image (`.png`, `.jpg`,
+
+      `.jpeg`, `.webp`, `.bmp`). The image is compressed and appended as an
+
+      ordered block, and typing resumes on the next line.
+
+    - Typing `/end` or pressing `Ctrl+D` finalizes the sequence (or `/cancel`
+
+      aborts).
+
+    - The user selects a recipient (synced from bot updates or added manually),
+
+      provides or confirms the recipient's motherboard fingerprint (or types
+
+      `self` for same-machine testing), and enters the shared passphrase.
+
+    - GH0STMSG fetches online UTC time from Telegram's server, encrypts the
+
+      morse + compressed UTF-8 text + inline blocks into a hardware-bound blob,
+
+      generates and scales an anti-camera Moire canvas, embeds the payload via
+
+      Chaos-LSB, and delivers via Telegram, local PNG file, or both.
+
+
+
+[3] Decrypting, Enforcing Timers & Viewing Shields (Receiver Flow)
+
+    - The receiver picks **Telegram** (which checks incoming updates and queued
+
+      bot-sent `file_id` entries while skipping already-processed message IDs and
+
+      advancing `last_update_offset`) or **File** (using the arrow-key browser
+
+      for `.png` files), then enters their Chat ID and passphrase.
+
+    - GH0STMSG fetches online UTC time, extracts the Chaos-LSB payload using the
+
+      local motherboard fingerprint, verifies HMAC-SHA512, and decrypts the
+
+      triple-cipher cascade.
+
+    - Expiration Rules:
+
+        * If `now_ts >= created_ts + 24h`: The message is marked burned
+
+          (`24H_UNREAD_EXPIRED`) and triggers destruction.
+
+        * Otherwise, if already opened earlier (`first_read_ts` known locally
+
+          or from remote expiration notices) and `now_ts >= first_read_ts + 10h`:
+
+          The message is marked burned (`10H_POST_READ_EXPIRED`) and triggers
+
+          destruction.
+
+        * On first open, `first_read_ts` is recorded in `~/.gh0stmsg_burn_ledger.json`
+
+          and an expiration notice is sent via the bot (`Expires at: ... UTC (TS:...)`).
+
+    - When expired or already burned: `destroy_image_permanently()` generates a
+
+      random RGB noise image, overwrites any local disk file 3 times with random
+
+      bytes (`os.urandom` + `fsync`) before saving the corrupted noise image,
+
+      and calls Telegram `deleteMessage` if a Telegram message ID is known.
+
+    - When valid: The receiver chooses between **40s Moire Interference Mask**
+
+      (rendering all text lines and inline images together inside an oscillating
+
+      frame with a countdown) or **Flash-Word** rapid word cycling, after which
+
+      the terminal screen is cleared.
+
+
+
+
+
+4. SUPPORTED OPERATING SYSTEMS & RELEASES
+
+--------------------------------------------------------------------------------
+
+GH0STMSG targets **physical Linux** systems exposing `/sys/class/dmi/id/` and
+
+standard Linux TTYs:
+
+    - Pop!_OS (Ubuntu-based releases, including PEP 668 `apt`-managed Python)
+
+    - Debian (Stable / Testing desktop and server releases)
+
+    - Ubuntu (LTS and standard desktop/server releases)
+
+    - Arch Linux & Pacman-based rolling distributions
+
+    - Fedora & RHEL-based distributions
+
+
+
+Note: Virtual machines (VMware, VirtualBox, QEMU/KVM, Xen, Hyper-V, Parallels,
+
+Bochs) are blocked by the anti-VM hardware checks.
+
+
+
+
+
+5. INSTALLATION & COMPILATION
+
+--------------------------------------------------------------------------------
+
+Install dependencies via `apt` on Debian / Ubuntu / Pop!_OS:
+
+    sudo apt update
+
+    sudo apt install -y python3-cryptography python3-pil python3-requests python3-rich
+
+
+
+Or install inside a virtual environment using `requirements.txt`:
+
+    python3 -m venv .venv
+
+    source .venv/bin/activate
+
+    pip install -r requirements.txt
+
+
+
+Run on a bare-metal Linux machine with `sudo` (required for DMI/sysfs access):
+
+    chmod +x gh0stmsg.py
+
+    sudo python3 gh0stmsg.py
+
+
+
+Compile to a closed-source binary with Nuitka (optional):
+
+    python3 -m nuitka --onefile --follow-imports gh0stmsg.py
+
+
+
+
+
+6. STEP-BY-STEP USAGE GUIDE
+
+--------------------------------------------------------------------------------
+
+1. Obtain Motherboard Fingerprint:
+
+   Run `sudo python3 gh0stmsg.py`, select "Motherboard Hardware Identity" using
+
+   the arrow keys, and share the 64-character SHA-256 fingerprint and your
+
+   Telegram Chat ID with the sender (or enter `self` when testing locally).
+
+
+
+2. Configure Bot & Contacts:
+
+   Select "Telegram Bot & Contacts Sync", enter your Bot Token, sync users who
+
+   messaged the bot, or add recipients manually with Chat ID and fingerprint.
+
+
+
+3. Send a Confidential Message ("Sender Protocol"):
+
+   - Compose multi-line text; type `/img` on a new line to select an inline
+
+     image via the arrow-key file browser; continue typing; type `/end` or
+
+     press `Ctrl+D`.
+
+   - Select recipient and enter the shared passphrase.
+
+   - Approve or regenerate the Moire canvas, then choose Telegram, File, or
+
+     Both.
+
+
+
+4. Receive & View a Message ("Receiver Protocol"):
+
+   - Choose Telegram (newest unread PNG) or File (interactive `.png` browser).
+
+   - Enter your Chat ID and shared passphrase.
+
+   - View the decrypted multi-line text and inline images in the 40s Moire
+
+     Shield or Flash-Word mode before the screen clears.
+
+
+
+
+
+7. LICENSE
+
+--------------------------------------------------------------------------------
+
+This project is licensed under the MIT License. See the `LICENSE` file in the
+
+repository for full license terms.
