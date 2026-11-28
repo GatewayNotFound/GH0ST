@@ -74,8 +74,8 @@ pip install -r requirements.txt
 Run with `sudo` on a physical Linux machine so `/sys/class/dmi/id/` attributes can be read[cite: 1, 12]:
 
 ```bash
-chmod +x gh0st.py
-sudo python3 gh0st.py
+chmod +x gh0stmsg.py
+sudo python3 gh0stmsg.py
 ```[cite: 12]
 
 ### Optional Closed-Source Build with Nuitka
@@ -111,7 +111,7 @@ python3 -m nuitka --onefile --follow-imports gh0stmsg.py
 
 ```text
 .
-├── gh0st.py        # Main CUI application (crypto, steganography, optical shield, file browser)
+├── gh0stmsg.py        # Main CUI application (crypto, steganography, optical shield, file browser)
 ├── requirements.txt   # Python package dependencies
 └── README.md          # Project documentation
 ```[cite: 1, 12]
