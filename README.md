@@ -1,6 +1,6 @@
-# GH0STMSG
+# GH0ST
 
-**GH0STMSG** is a Linux-native cryptographic and steganographic CUI messaging application for confidential multi-line text and image exchange. Built in Python and compatible with **Nuitka** closed-source binary compilation, it combines multi-layer encryption, hardware-bound key derivation, optical anti-camera display shields, and strict expiration/self-destruct controls.
+**GH0ST** is a Linux-native cryptographic and steganographic CUI messaging application for confidential multi-line text and image exchange. Built in Python and compatible with **Nuitka** closed-source binary compilation, it combines multi-layer encryption, hardware-bound key derivation, optical anti-camera display shields, and strict expiration/self-destruct controls.
 
 ---
 
