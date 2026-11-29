@@ -1250,7 +1250,7 @@ def select_recipient_with_hw(cfg: dict, local_hw_hash: str) -> tuple[str, str]:
 
 def sender_flow(cfg: dict, local_hw_hash: str):
     console.clear()
-    console.print("[bold cyan]=== GH0STMSG SENDER PROTOCOL (Inline Blocks + Anti-Camera + HW Lock) ===[/bold cyan]\n")
+    console.print("[bold cyan]=== GH0STMSG Message Sender (Inline Blocks + Anti-Camera + HW Lock) ===[/bold cyan]\n")
 
     inline_blocks, msg = compose_inline_sequence()
     if not inline_blocks:
@@ -1590,8 +1590,8 @@ def main():
             title="GH0STMSG CUI  |  PHANTOM STEGO-CRYPTO TERMINAL",
             subtitle=f"Bare-Metal Verified: {local_hw_hash[:24]}...  |  Board: {hw_details['model']}",
             options=[
-                ("1", "📤 Sender Protocol", "Inline Blocks + Bound Image + HW Lock"),
-                ("2", "📥 Receiver Protocol", "Decrypt + Unified Optical Shield + Image Viewer"),
+                ("1", "📤 Message Sender", "Inline Blocks + Bound Image + HW Lock"),
+                ("2", "📥 Message Receive", "Decrypt + Unified Optical Shield + Image Viewer"),
                 ("3", "🖥️  Motherboard Hardware Identity", f"Model: {hw_details['model']}"),
                 ("4", "🤖 Telegram Bot & Contacts Sync", f"{t_stat} • Users: {u_count}"),
                 ("0", "🚪 Exit GH0STMSG", "Wipe session & quit"),
