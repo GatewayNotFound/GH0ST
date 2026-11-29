@@ -1,6 +1,7 @@
 # GH0ST
 
 **GH0ST** is a Linux-native cryptographic and steganographic CUI messaging application for confidential multi-line text and image exchange. Built in Python and compatible with **Nuitka** closed-source binary compilation, it combines multi-layer encryption, hardware-bound key derivation, optical anti-camera display shields, and strict expiration/self-destruct controls.
+<img width="1004" height="574" alt="Screenshot_2026-11-29_23-09-11" src="https://github.com/user-attachments/assets/bafe2d7e-5108-4ad0-acf8-f23f8a5817f0" />
 
 ---
 
